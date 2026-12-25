@@ -16,8 +16,6 @@ final class Effects {
     /** Halo, spinning filaments and rune circles around the hole. */
     static void corona(float t, Vec3 c, double r, float runes) {
         Vec3 view = c.normalize(), right = view.cross(Y).normalize(), up = right.cross(view);
-        Draw.ring(c, right, up, r * 1.0, r * 1.6, 0xFFE0A0, 0.8f, 0xFF7020, 0, 0, 0);
-        Draw.ring(c, right, up, r * 1.2, r * 4.6, 0xC040FF, 0.3f, 0x5000C0, 0, 0, 0);
         Random rand = new Random(3);
         for (int i = 0; i < 90; i++) {
             double start = rand.nextDouble() * 6.283 + t * (0.05 + rand.nextDouble() * 0.12);
@@ -31,8 +29,6 @@ final class Effects {
             }
         }
         if (runes <= 0) return;
-        runeBand(c, right, up, r * 2.0, r * 2.5, t * 0.012, 26, 0xFFB840, runes);
-        runeBand(c, right, up, r * 2.85, r * 3.4, -t * 0.008, 34, 0xA840FF, runes);
         // two tilted orbit hoops and the vertical lance of light
         for (int i = 0; i < 2; i++) {
             double tilt = t * 0.01 + i * 1.6;
@@ -40,22 +36,6 @@ final class Effects {
             Draw.ring(c, u, w, r * 3.7, r * 3.78, 0xC060FF, runes, 0xC060FF, runes, 0, 0);
         }
         Draw.line(c.add(up.scale(r * 7)), c.subtract(up.scale(r * 7)), r * 0.06, 0xFFC060, 0.7f * runes);
-    }
-
-    private static void runeBand(Vec3 c, Vec3 u, Vec3 w, double r0, double r1, double spin, int glyphs, int rgb, float a) {
-        Draw.ring(c, u, w, r0, r1, rgb, 0.12f * a, rgb, 0.12f * a, 0, 0);
-        for (double edge : new double[]{r0, r1})
-            Draw.ring(c, u, w, edge, edge + (r1 - r0) * 0.07, rgb, a, rgb, a, 0, 0);
-        Random rand = new Random(glyphs);
-        double slot = Math.PI * 2 / glyphs, cell = (r1 - r0) * 0.22;
-        for (int i = 0; i < glyphs; i++)
-            for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) {
-                if (rand.nextBoolean()) continue;
-                double a0 = spin + slot * (i + 0.2 + x * 0.2), a1 = a0 + slot * 0.18;
-                double q0 = r0 + cell * (0.7 + y), q1 = q0 + cell * 0.9;
-                Draw.quad(Draw.at(c, u, w, a0, q0), Draw.at(c, u, w, a1, q0), Draw.at(c, u, w, a1, q1),
-                          Draw.at(c, u, w, a0, q1), rgb, a, rgb, a);
-            }
     }
 
     /** Wavy bands of light across the whole sky. */

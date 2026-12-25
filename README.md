@@ -33,3 +33,11 @@ transition; Ascension menu and powers; saved progression; custom sounds.
 Wooden scepters, three crystals that interlock into one gem, new shard models, curling land, sky light bands,
 rune circles, corona filaments, sparks, lens flare and a sunburst climax. Curled land is a coarse copy of the
 terrain (needs about 8+ chunks render distance) and there is still no true light distortion.
+
+## New in 0.6.0
+- Painted nebula, textured accretion disc, halo and rune circles.
+- Zero Point Scepter right-click: a small black hole that pulls in and damages creatures (4s cooldown).
+  Creative + sneak + right-click previews the End Rewriting (it will be tied to the finale later).
+- New worlds or first join: compass introduction. The compass leads to the ancient portal site, about 350
+  blocks from spawn. The mod builds it once per world as you get close; it clears a 34-block radius.
+  The portal is dormant until the activation step is made. Test in a fresh world.

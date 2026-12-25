@@ -96,7 +96,7 @@ public class Rewrite {
         // nebula sky, then solid debris
         RenderSystem.depthMask(false);
         RenderSystem.defaultBlendFunc();
-        begin(); nebula(t); end();
+        Sprites.sky(skyRadius(), t, 0.96f * mood(t));
         RenderSystem.depthMask(true);
         begin(); debris(t, cam, c); end();
         float curl = 2.0f * ramp(t, 100, 330) * (1 - ramp(t, 470, 560));
@@ -115,17 +115,19 @@ public class Rewrite {
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
         begin();
         stars(t);
-        sigil(t, cam);
-        if (r > 0.05) blackHole(t, c, r);
+        if (r > 0.05) streams(t, c, r);
         burst(t, c);
         Curl.veins(floor, curl, t);
+        end();
+        groundCircle(t, cam);
+        if (r > 0.05) Sprites.hole(t, c, r, ramp(t, 200, 270), 1);
+        begin();
         Effects.streaks(t, mood(t), skyRadius() * 0.9);
         if (r > 0.05) Effects.corona(t, c, r, ramp(t, 200, 270));
         Effects.sparks(t, c, ramp(t, 100, 200) * (1 - ramp(t, 470, 520)));
         Effects.flare(t, e.getCamera(), ramp(t, 10, 50) * (1 - ramp(t, 460, 500)));
         Effects.climax(t, floor, ramp(t, 440, 470) * (1 - ramp(t, 500, 580)));
         end();
-
         RenderSystem.depthMask(true);
         RenderSystem.defaultBlendFunc();
         RenderSystem.enableCull();
@@ -138,32 +140,14 @@ public class Rewrite {
 
     private static double skyRadius() { return Minecraft.getInstance().options.getEffectiveRenderDistance() * 16 * 1.6; }
 
-    private static void nebula(float t) {
-        float m = mood(t);
-        double r = skyRadius();
-        int n = 64, h = 36;
-        for (int j = 0; j < h; j++) for (int i = 0; i < n; i++) {
-            int[][] corners = {{i, j}, {i + 1, j}, {i + 1, j + 1}, {i, j + 1}};
-            for (int[] k : corners) {
-                Vec3 p = Draw.point(Vec3.ZERO, r, k[0], k[1], n, h);
-                Vec3 d = p.scale(1 / r);
-                double a = Math.sin(d.x * 4 + Math.sin(d.y * 5 + t * 0.01) * 2) * Math.sin(d.z * 3 + Math.sin(d.x * 6) * 1.5);
-                double b = Math.sin(d.y * 7 + d.z * 4 - t * 0.008) * Math.sin(d.x * 5 + d.y * 3);
-                int red = (int) (14 + 150 * Math.max(0, a)), green = (int) (4 + 30 * Math.max(0, b));
-                int blue = (int) (40 + 100 * Math.max(0, a) + 140 * Math.max(0, b));
-                Draw.v(p, Math.min(255, red) << 16 | green << 8 | Math.min(255, blue), 0.95f * m);
-            }
-        }
-    }
-
     private static void stars(float t) {
         float m = mood(t);
         double r = skyRadius() * 0.98;
         Random rand = new Random(7);
-        for (int i = 0; i < 900; i++) {
+        for (int i = 0; i < 500; i++) {
             Vec3 d = new Vec3(rand.nextGaussian(), rand.nextGaussian(), rand.nextGaussian()).normalize();
             Vec3 u = d.cross(new Vec3(0.3, 1, 0.2)).normalize(), w = d.cross(u);
-            double s = r * (0.001 + rand.nextDouble() * 0.0025);
+            double s = r * (0.001 + rand.nextDouble() * 0.0025) * (0.6 + 0.4 * Math.sin(t * 0.2 + i));
             Vec3 p = d.scale(r);
             Draw.quad(p.add(u.scale(s)), p.add(w.scale(s)), p.subtract(u.scale(s)), p.subtract(w.scale(s)),
                     0xFFFFFF, m, 0xC9B0FF, m);
@@ -183,58 +167,27 @@ public class Rewrite {
         }
     }
 
-    private static void blackHole(float t, Vec3 c, double r) {
-        double spin = t * 0.12;
-        Vec3 view = c.normalize();
-        Vec3 right = view.cross(new Vec3(0, 1, 0)).normalize(), up = right.cross(view);
-        // tilted accretion disc: white-hot, orange, magenta, violet
-        Vec3 u = right, w = view.scale(0.96).add(up.scale(0.28)).normalize();
-        Draw.ring(c, u, w, r * 1.15, r * 1.5, 0xFFF4DD, 1f, 0xFFA030, 0.9f, spin * 2, 1);
-        Draw.ring(c, u, w, r * 1.5, r * 2.4, 0xFFA030, 0.9f, 0xE0309A, 0.55f, spin * 1.4, 2);
-        Draw.ring(c, u, w, r * 2.4, r * 4.2, 0xE0309A, 0.55f, 0x3A10C0, 0f, spin, 3);
-        // lensed halo facing the viewer
-        Draw.ring(c, right, up, r * 1.0, r * 1.09, 0xFFFFFF, 1f, 0xFFD080, 0.9f, spin, 0);
-        Draw.ring(c, right, up, r * 1.09, r * 1.75, 0xFF9030, 0.75f, 0x9020FF, 0f, spin * 1.7, 4);
-        // streams being pulled in
+    private static void streams(float t, Vec3 c, double r) {
+        Vec3 view = c.normalize(), right = view.cross(new Vec3(0, 1, 0)).normalize(), up = right.cross(view);
+        Vec3 w = view.scale(0.96).add(up.scale(0.28)).normalize();
         for (int s = 0; s < 14; s++) {
             Vec3 prev = null;
             for (int i = 0; i <= 30; i++) {
-                double k = i / 30.0, ang = s * 0.449 + k * 4 + spin;
-                Vec3 p = Draw.at(c, u, w, ang, r * (8 - 6.8 * k)).add(up.scale(Math.sin(s * 2.1) * r * 2 * (1 - k)));
+                double k = i / 30.0, ang = s * 0.449 + k * 4 + t * 0.12;
+                Vec3 p = Draw.at(c, right, w, ang, r * (8 - 6.8 * k)).add(up.scale(Math.sin(s * 2.1) * r * 2 * (1 - k)));
                 float pulse = (float) (0.3 + 0.7 * Math.pow(Math.max(0, Math.sin(k * 9 - t * 0.35 + s)), 3));
-                if (prev != null) Draw.line(prev, p, r * 0.035, s % 2 == 0 ? 0xC040FF : 0xFFB060, (float) k * pulse);
+                if (prev != null) Draw.line(prev, p, r * 0.03, s % 2 == 0 ? 0xC040FF : 0xFFB060, (float) k * pulse);
                 prev = p;
             }
         }
     }
 
-    private static void rune(Vec3 c, Vec3 u, Vec3 w, double r, double spin, int glyphs, int rgb, float a) {
-        Draw.ring(c, u, w, r, r * 1.015, rgb, a, rgb, a, 0, 0);
-        Draw.ring(c, u, w, r * 1.14, r * 1.155, rgb, a, rgb, a, 0, 0);
-        Random rand = new Random(glyphs);
-        for (int i = 0; i < glyphs; i++) {
-            double t = spin + Math.PI * 2 * i / glyphs, step = Math.PI / glyphs * 0.5;
-            Vec3 prev = Draw.at(c, u, w, t - step, r * (1.03 + 0.09 * rand.nextDouble()));
-            for (int s = 0; s < 3; s++) {
-                Vec3 next = Draw.at(c, u, w, t - step + step * rand.nextDouble() * 2, r * (1.03 + 0.09 * rand.nextDouble()));
-                Draw.line(prev, next, r * 0.005, rgb, a);
-                prev = next;
-            }
-        }
-    }
-
-    /** Magic circle on the ground beneath the event. */
-    private static void sigil(float t, Vec3 cam) {
+    private static void groundCircle(float t, Vec3 cam) {
         float a = ramp(t, 30, 90) * (1 - ramp(t, 440, 480));
         if (a <= 0) return;
         int ground = world.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(hole.x), (int) Math.floor(hole.z));
         Vec3 g = new Vec3(hole.x, ground + 0.3, hole.z).subtract(cam);
-        Vec3 x = new Vec3(1, 0, 0), z = new Vec3(0, 0, 1);
-        double r = 24 * ramp(t, 30, 140), spin = t * 0.01;
-        rune(g, x, z, r, spin, 40, 0xC040FF, a);
-        Draw.ring(g, x, z, r * 0.62, r * 0.64, 0xFF50C0, a, 0xFF50C0, a, 0, 0);
-        for (int i = 0; i < 7; i++)
-            Draw.line(Draw.at(g, x, z, spin + i * 0.8976, r), Draw.at(g, x, z, spin + (i + 3) * 0.8976, r), 0.12, 0xB040FF, a);
+        Sprites.quad(Sprites.SIGIL, g, new Vec3(1, 0, 0), new Vec3(0, 0, 1), 26 * ramp(t, 30, 140), t * 0.01, 0xD060FF, a);
     }
 
     /** Opening beam, then the final shockwave and blue-edged rift sphere. */
