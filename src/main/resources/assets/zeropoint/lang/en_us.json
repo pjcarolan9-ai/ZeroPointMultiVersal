@@ -1,0 +1,17 @@
+{
+ "itemGroup.zeropoint": "The Zero Point Universe",
+ "item.zeropoint.ember_shard": "Ember Shard",
+ "item.zeropoint.ember_shard.desc": "A fragment of raw energy.",
+ "item.zeropoint.rift_shard": "Rift Shard",
+ "item.zeropoint.rift_shard.desc": "It hums with other places.",
+ "item.zeropoint.genesis_shard": "Genesis Shard",
+ "item.zeropoint.genesis_shard.desc": "Creation, sleeping.",
+ "item.zeropoint.zero_point_shard": "Zero Point Shard",
+ "item.zeropoint.zero_point_shard.desc": "Where reality can be rewritten.",
+ "item.zeropoint.bare_scepter": "Bare Scepter",
+ "item.zeropoint.bare_scepter.desc": "An unfinished vessel.",
+ "item.zeropoint.forged_scepter": "Three-Crystal Scepter",
+ "item.zeropoint.forged_scepter.desc": "Energy, rift and creation bound in gold.",
+ "item.zeropoint.ultimate_scepter": "Zero Point Scepter",
+ "item.zeropoint.ultimate_scepter.desc": "Right-click to begin the End Rewriting."
+}
