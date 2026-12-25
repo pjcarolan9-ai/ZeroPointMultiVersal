@@ -1,5 +1,5 @@
-# The Zero Point Universe - Phase 1 (0.1.0)
-Minecraft Java 1.20.1, Forge 47.2.0 or newer. **Not yet compiled or run.**
+# The Zero Point Universe - 0.2.0
+Minecraft Java 1.20.1, Forge 47.2.0 or newer. **This update has not been compiled or run.**
 
 ## Build the JAR
 - GitHub: put this folder's contents in a repository (including `.github`), open Actions, run `build`,
@@ -28,3 +28,8 @@ block debris, beam, shockwave, rift sphere, flash, camera shake, fog tint.
 Compass and intro; portal structure; forging station; abilities and selector; portal activation; dimension
 and structures; new resources; Grimoire and quest; Zero Point Shard sequence; final forging; rewrite
 transition; Ascension menu and powers; saved progression; custom sounds.
+
+## New in 0.2.0
+Wooden scepters, three crystals that interlock into one gem, new shard models, curling land, sky light bands,
+rune circles, corona filaments, sparks, lens flare and a sunburst climax. Curled land is a coarse copy of the
+terrain (needs about 8+ chunks render distance) and there is still no true light distortion.

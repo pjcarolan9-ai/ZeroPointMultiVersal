@@ -38,8 +38,9 @@ public class Rewrite {
         hole = at;
         age = 0;
         debris.clear();
+        Curl.scan(world, at);
         Random r = new Random();
-        for (int i = 0; i < 420; i++) {
+        for (int i = 0; i < 700; i++) {
             double ang = r.nextDouble() * Math.PI * 2, d = 5 + r.nextDouble() * 48;
             int x = (int) Math.floor(at.x + Math.cos(ang) * d), z = (int) Math.floor(at.z + Math.sin(ang) * d);
             BlockPos p = new BlockPos(x, world.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, z);
@@ -98,6 +99,10 @@ public class Rewrite {
         begin(); nebula(t); end();
         RenderSystem.depthMask(true);
         begin(); debris(t, cam, c); end();
+        float curl = 2.0f * ramp(t, 100, 330) * (1 - ramp(t, 470, 560));
+        Vec3 floor = new Vec3(hole.x, world.getHeight(Heightmap.Types.MOTION_BLOCKING,
+                (int) Math.floor(hole.x), (int) Math.floor(hole.z)), hole.z).subtract(cam);
+        begin(); Curl.land(floor, curl); end();
 
         float grow = ramp(t, 120, 300) * (1 + 0.6f * ramp(t, 300, 450)) * (1 - ramp(t, 450, 475));
         double r = 6.5 * grow;
@@ -113,6 +118,12 @@ public class Rewrite {
         sigil(t, cam);
         if (r > 0.05) blackHole(t, c, r);
         burst(t, c);
+        Curl.veins(floor, curl, t);
+        Effects.streaks(t, mood(t), skyRadius() * 0.9);
+        if (r > 0.05) Effects.corona(t, c, r, ramp(t, 200, 270));
+        Effects.sparks(t, c, ramp(t, 100, 200) * (1 - ramp(t, 470, 520)));
+        Effects.flare(t, e.getCamera(), ramp(t, 10, 50) * (1 - ramp(t, 460, 500)));
+        Effects.climax(t, floor, ramp(t, 440, 470) * (1 - ramp(t, 500, 580)));
         end();
 
         RenderSystem.depthMask(true);
@@ -184,10 +195,6 @@ public class Rewrite {
         // lensed halo facing the viewer
         Draw.ring(c, right, up, r * 1.0, r * 1.09, 0xFFFFFF, 1f, 0xFFD080, 0.9f, spin, 0);
         Draw.ring(c, right, up, r * 1.09, r * 1.75, 0xFF9030, 0.75f, 0x9020FF, 0f, spin * 1.7, 4);
-        // counter-rotating rune circles
-        float runes = ramp(t, 200, 260);
-        rune(c, right, up, r * 2.25, spin * 0.3, 24, 0xFFC050, runes);
-        rune(c, right, up, r * 3.0, -spin * 0.2, 36, 0xB050FF, runes);
         // streams being pulled in
         for (int s = 0; s < 14; s++) {
             Vec3 prev = null;
@@ -254,6 +261,8 @@ public class Rewrite {
         float t = age + e.getPartialTick();
         float a = ramp(t, 455, 470) * (1 - ramp(t, 475, 520));
         var g = e.getGuiGraphics();
+        float warm = ramp(t, 420, 460) * (1 - ramp(t, 500, 560));
+        if (warm > 0) g.fill(0, 0, g.guiWidth(), g.guiHeight(), (int) (warm * 80) << 24 | 0xFF7030);
         if (a > 0) g.fill(0, 0, g.guiWidth(), g.guiHeight(), (int) (a * 255) << 24 | 0xFFF0FF);
     }
 
