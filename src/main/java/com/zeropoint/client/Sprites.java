@@ -9,7 +9,9 @@ import net.minecraft.world.phys.Vec3;
 /** High-resolution textured layers. Each call draws its own batch, so call these outside Draw batches. */
 final class Sprites {
     static final ResourceLocation DISC = fx("disc"), LENS = fx("lens"), GLOW = fx("glow"),
-            RUNES = fx("runes"), SIGIL = fx("sigil"), NEBULA = fx("nebula");
+            RUNES = fx("runes"), SIGIL = fx("sigil");
+    private static final ResourceLocation[] SKY = {fx("sky_north"), fx("sky_east"), fx("sky_south"),
+            fx("sky_west"), fx("sky_up"), fx("sky_down")};
 
     private static ResourceLocation fx(String n) { return new ResourceLocation("zeropoint", "textures/fx/" + n + ".png"); }
 
@@ -43,18 +45,29 @@ final class Sprites {
         finish();
     }
 
-    /** Painted nebula dome around the camera. */
-    static void sky(double radius, float t, float a) {
+    /** Six seamless nebula faces around the camera, drawn in place of the sky. */
+    static void skybox(float a) {
         if (a <= 0.004f) return;
-        int n = 48, h = 24;
-        start(NEBULA);
-        for (int j = 0; j < h; j++) for (int i = 0; i < n; i++) {
-            int[][] corners = {{i, j}, {i + 1, j}, {i + 1, j + 1}, {i, j + 1}};
-            for (int[] k : corners)
-                vertex(Draw.point(Vec3.ZERO, radius, k[0], k[1], n, h), 0xFFFFFF, a,
-                        (float) k[0] / n * 2 + t * 0.0004f, 1 - (float) k[1] / h);
+        for (int face = 0; face < 6; face++) {
+            start(SKY[face]);
+            vertex(side(face, -1, -1), 0xFFFFFF, a, 0, 0);
+            vertex(side(face, -1, 1), 0xFFFFFF, a, 0, 1);
+            vertex(side(face, 1, 1), 0xFFFFFF, a, 1, 1);
+            vertex(side(face, 1, -1), 0xFFFFFF, a, 1, 0);
+            finish();
         }
-        finish();
+    }
+
+    private static Vec3 side(int face, double u, double v) {
+        Vec3 d = switch (face) {
+            case 0 -> new Vec3(u, -v, -1);
+            case 1 -> new Vec3(1, -v, u);
+            case 2 -> new Vec3(-u, -v, 1);
+            case 3 -> new Vec3(-1, -v, -u);
+            case 4 -> new Vec3(u, 1, -v);
+            default -> new Vec3(u, -1, v);
+        };
+        return d.scale(40);
     }
 
     /** Glow, rune circles, lensed halo and swirling disc for a hole with the given radius. */

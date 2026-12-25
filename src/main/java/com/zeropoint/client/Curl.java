@@ -1,6 +1,16 @@
 package com.zeropoint.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -16,7 +26,7 @@ final class Curl {
     private static final List<Col> cols = new ArrayList<>();
     private static double base;
 
-    private record Col(double dx, double dz, double dist, double height, int color) {}
+    private record Col(double dx, double dz, double dist, double height, int color, boolean water) {}
 
     static void scan(ClientLevel level, Vec3 hole) {
         cols.clear();
@@ -31,8 +41,9 @@ final class Curl {
             if (s.isAir()) continue;
             int color = s.getMapColor(level, p).col;
             if (s.is(Blocks.GRASS_BLOCK)) color = 0x5E9D34;
-            if (s.is(Blocks.WATER)) color = 0x2F5FC4;
-            cols.add(new Col(ix, iz, d, y + 1 - base, color));
+            boolean water = s.getFluidState().is(FluidTags.WATER) && s.is(Blocks.WATER);
+            if (water) color = level.getBiome(p).value().getWaterColor();
+            cols.add(new Col(ix, iz, d, y + 1 - base, color, water));
         }
     }
 
@@ -47,6 +58,7 @@ final class Curl {
     static void land(Vec3 centre, float amount) {
         if (amount < 0.02f) return;
         for (Col c : cols) {
+            if (c.water) continue;
             double ux = c.dx / c.dist, uz = c.dz / c.dist, s = c.dist - START;
             Vec3 p = bend(centre, ux, uz, s, c.height - 0.6, amount);
             // violet tint deepens higher up the curl
@@ -56,6 +68,38 @@ final class Curl {
             int b = (int) ((c.color & 255) * (1 - tint) + 110 * tint);
             Draw.cube(p, 1.7, (c.dx * 7 + c.dz) % 5 * 0.04, r << 16 | g << 8 | b, 1);
         }
+    }
+
+    /**
+     * Water as a continuous surface using the game's own animated water texture and biome colour.
+     * Draws its own batch, so call it outside Draw batches.
+     */
+    static void water(Vec3 centre, float amount) {
+        if (amount < 0.02f) return;
+        TextureAtlasSprite tex = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
+                .apply(new ResourceLocation("block/water_still"));
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
+        Draw.buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
+        double h = STEP / 2.0;
+        for (Col c : cols) {
+            if (!c.water) continue;
+            corner(centre, c, -h, -h, amount, tex.getU0(), tex.getV0());
+            corner(centre, c, -h, h, amount, tex.getU0(), tex.getV1());
+            corner(centre, c, h, h, amount, tex.getU1(), tex.getV1());
+            corner(centre, c, h, -h, amount, tex.getU1(), tex.getV0());
+        }
+        BufferUploader.drawWithShader(Draw.buf.end());
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+    }
+
+    /** Each corner is bent on its own, so neighbouring squares meet without gaps. */
+    private static void corner(Vec3 centre, Col c, double ox, double oz, float amount, float u, float v) {
+        double x = c.dx + ox, z = c.dz + oz, d = Math.sqrt(x * x + z * z);
+        Vec3 p = bend(centre, x / d, z / d, d - START, c.height - 0.12, amount);
+        Draw.buf.vertex(Draw.mat, (float) p.x, (float) p.y, (float) p.z)
+                .color((c.color >> 16 & 255) / 255f, (c.color >> 8 & 255) / 255f, (c.color & 255) / 255f, 0.85f)
+                .uv(u, v).endVertex();
     }
 
     /** Additive pass: purple energy bands flowing over the curled surface. */

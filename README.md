@@ -41,3 +41,9 @@ terrain (needs about 8+ chunks render distance) and there is still no true light
 - New worlds or first join: compass introduction. The compass leads to the ancient portal site, about 350
   blocks from spawn. The mod builds it once per world as you get close; it clears a 34-block radius.
   The portal is dormant until the activation step is made. Test in a fresh world.
+
+## Changes in 0.7.0
+- Curled water uses Minecraft's animated water in the biome colour.
+- Six-sided nebula skybox replaces the sky during the event (clouds are hidden, then restored).
+- Scepters have no powers until the ability step (this replaces the right-click notes above).
+- Preview the finale with /zeropoint rewrite (cheats enabled).

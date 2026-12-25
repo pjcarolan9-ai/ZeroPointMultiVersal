@@ -3,6 +3,7 @@ package com.zeropoint.client;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
+import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
@@ -27,6 +28,7 @@ public class Rewrite {
     private static int age = -1;
     private static Vec3 hole;
     private static ClientLevel world;
+    private static CloudStatus clouds;
     private static final List<Debris> debris = new ArrayList<>();
 
     private record Debris(Vec3 from, int color, double size, double delay, double phase) {}
@@ -36,6 +38,8 @@ public class Rewrite {
         if (mc.level == null) return;
         world = mc.level;
         hole = at;
+        if (age < 0) clouds = Minecraft.getInstance().options.cloudStatus().get();
+        Minecraft.getInstance().options.cloudStatus().set(CloudStatus.OFF);
         age = 0;
         debris.clear();
         Curl.scan(world, at);
@@ -45,7 +49,7 @@ public class Rewrite {
             int x = (int) Math.floor(at.x + Math.cos(ang) * d), z = (int) Math.floor(at.z + Math.sin(ang) * d);
             BlockPos p = new BlockPos(x, world.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, z);
             BlockState s = world.getBlockState(p);
-            if (s.isAir()) continue;
+            if (s.isAir() || !s.getFluidState().isEmpty()) continue;
             int color = s.getMapColor(world, p).col;
             if (s.is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) color = 0x5E9D34;
             debris.add(new Debris(Vec3.atCenterOf(p), color, 0.25 + r.nextDouble() * 0.6, r.nextDouble(), r.nextDouble() * 6.28));
@@ -61,13 +65,37 @@ public class Rewrite {
     public static void tick(TickEvent.ClientTickEvent e) {
         Minecraft mc = Minecraft.getInstance();
         if (e.phase != TickEvent.Phase.END || age < 0 || mc.isPaused()) return;
-        if (mc.level != world) { age = -1; return; }
+        if (mc.level != world) { finish(); return; }
         if (age == 1) sound(SoundEvents.BEACON_ACTIVATE, 1f, 0.5f);
         if (age == 60) sound(SoundEvents.WARDEN_SONIC_CHARGE, 1f, 0.5f);
         if (age == 120) sound(SoundEvents.END_PORTAL_SPAWN, 0.8f, 0.6f);
         if (age > 160 && age < 460 && age % 12 == 0) sound(SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 0.5f);
         if (age == 470) sound(SoundEvents.GENERIC_EXPLODE, 1f, 0.5f);
-        if (++age >= LENGTH) age = -1;
+        if (++age >= LENGTH) finish();
+    }
+
+    private static void finish() {
+        age = -1;
+        Minecraft.getInstance().options.cloudStatus().set(clouds);
+    }
+
+    /** Replaces the sky: drawn straight after the vanilla sky, so all terrain stays in front. */
+    @SubscribeEvent
+    public static void sky(RenderLevelStageEvent e) {
+        if (age < 0 || e.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
+        PoseStack pose = e.getPoseStack();
+        Draw.mat = pose.last().pose();
+        Draw.buf = Tesselator.getInstance().getBuilder();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableCull();
+        RenderSystem.disableDepthTest();
+        RenderSystem.depthMask(false);
+        Sprites.skybox(mood(age + e.getPartialTick()));
+        RenderSystem.depthMask(true);
+        RenderSystem.enableDepthTest();
+        RenderSystem.enableCull();
+        RenderSystem.disableBlend();
     }
 
     private static float ramp(float t, float a, float b) {
@@ -93,16 +121,16 @@ public class Rewrite {
         RenderSystem.disableCull();
         RenderSystem.enableDepthTest();
 
-        // nebula sky, then solid debris
+        // solid debris and curled land
         RenderSystem.depthMask(false);
         RenderSystem.defaultBlendFunc();
-        Sprites.sky(skyRadius(), t, 0.96f * mood(t));
         RenderSystem.depthMask(true);
         begin(); debris(t, cam, c); end();
         float curl = 2.0f * ramp(t, 100, 330) * (1 - ramp(t, 470, 560));
         Vec3 floor = new Vec3(hole.x, world.getHeight(Heightmap.Types.MOTION_BLOCKING,
                 (int) Math.floor(hole.x), (int) Math.floor(hole.z)), hole.z).subtract(cam);
         begin(); Curl.land(floor, curl); end();
+        Curl.water(floor, curl);
 
         float grow = ramp(t, 120, 300) * (1 + 0.6f * ramp(t, 300, 450)) * (1 - ramp(t, 450, 475));
         double r = 6.5 * grow;
@@ -194,7 +222,7 @@ public class Rewrite {
     private static void burst(float t, Vec3 c) {
         var p = Minecraft.getInstance().player;
         var cam = Minecraft.getInstance().gameRenderer.getMainCamera();
-        if (p != null && t > 30 && t < 150) {
+        if (p != null && p.getMainHandItem().is(com.zeropoint.ZeroPoint.ULTIMATE.get()) && t > 30 && t < 150) {
             float a = ramp(t, 30, 50) * (1 - ramp(t, 120, 150));
             Vec3 hand = p.position().add(0, 2.4, 0).subtract(cam.getPosition());
             Draw.line(hand, c, 0.5, 0xA030FF, 0.5f * a);

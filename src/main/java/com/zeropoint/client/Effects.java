@@ -80,7 +80,9 @@ final class Effects {
 
     /** Star-shaped lens flare where the scepter head sits in first person. */
     static void flare(float t, Camera camera, float a) {
-        if (a <= 0 || camera.isDetached()) return;
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        if (a <= 0 || camera.isDetached() || player == null
+                || !player.getMainHandItem().is(com.zeropoint.ZeroPoint.ULTIMATE.get())) return;
         Vec3 f = new Vec3(camera.getLookVector()), u = new Vec3(camera.getUpVector()),
              r = new Vec3(camera.getLeftVector()).scale(-1);
         Vec3 p = f.add(r.scale(0.42)).add(u.scale(0.02));
