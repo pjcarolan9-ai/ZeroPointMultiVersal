@@ -65,3 +65,10 @@ The curling land and flying debris in the event are copies of your real blocks, 
   Genesis: essence, emerald block, golden apple, diamond. Then Bare Scepter and the three shards.
 - Sanctums are 600 blocks from the gate: Ember Caldera, Shattered Observatory, World Tree.
 - Rebuilt Great Gate (an Arcane Forge stands on its plaza) and new custom block models. Use a new world.
+
+## New in 0.10.0
+- Each shard works on its own. Ember: blast. Rift: short teleport (sneak: reveal creatures).
+  Genesis: temporary platform, under you when looking down or falling (sneak: heal).
+- Three-Crystal and Zero Point scepters: the same powers, stronger and faster. R switches between them.
+- Wake the Great Gate: with a scepter, aim into the ring from within 70 blocks and right-click.
+  The portal stays open after restarts. Travelling through it comes with the dimension step.
