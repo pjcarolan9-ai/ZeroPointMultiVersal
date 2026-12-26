@@ -34,5 +34,12 @@
  "block.zeropoint.genesis_crystal": "Genesis Crystal Cluster",
  "block.zeropoint.genesis_light": "Genesis Light",
  "key.zeropoint.cycle": "Switch crystal power",
- "key.categories.zeropoint": "The Zero Point Universe"
+ "key.categories.zeropoint": "The Zero Point Universe",
+ "block.zeropoint.zero_stone": "Zero Stone",
+ "block.zeropoint.zero_grass": "Zero Turf",
+ "block.zeropoint.star_leaves": "Star Leaves",
+ "block.zeropoint.glow_reed": "Glow Reed",
+ "block.zeropoint.glow_cap": "Lumen Cap",
+ "block.zeropoint.glow_stem": "Lumen Stem",
+ "block.zeropoint.memory_stone": "Memory Stone"
 }

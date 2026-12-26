@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/cube_bottom_top", "textures": {"top": "zeropoint:block/zero_grass_top", "side": "zeropoint:block/zero_grass_side", "bottom": "zeropoint:block/zero_stone"}}
