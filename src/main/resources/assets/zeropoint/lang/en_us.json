@@ -19,8 +19,17 @@
  "block.zeropoint.rune_stone": "Ancient Runestone",
  "block.zeropoint.void_crystal": "Void Crystal Block",
  "block.zeropoint.arcane_forge": "Arcane Forge",
- "block.zeropoint.ember_altar": "Ember Altar",
- "block.zeropoint.rift_altar": "Rift Altar",
- "block.zeropoint.genesis_altar": "Genesis Altar",
- "block.zeropoint.glyph_stone": "Glyph Stone"
+ "block.zeropoint.ember_altar": "Ember Heart",
+ "block.zeropoint.rift_altar": "Rift Heart",
+ "block.zeropoint.genesis_altar": "Genesis Heart",
+ "block.zeropoint.glyph_stone": "Glyph Stone",
+ "item.zeropoint.ember_essence": "Ember Essence",
+ "item.zeropoint.ember_essence.desc": "Arcane Forge: add Blaze Rod, Magma Cream and Diamond.",
+ "block.zeropoint.ember_crystal": "Ember Crystal Cluster",
+ "item.zeropoint.rift_essence": "Rift Essence",
+ "item.zeropoint.rift_essence.desc": "Arcane Forge: add Ender Pearl, Lapis Block and Diamond.",
+ "block.zeropoint.rift_crystal": "Rift Crystal Cluster",
+ "item.zeropoint.genesis_essence": "Genesis Essence",
+ "item.zeropoint.genesis_essence.desc": "Arcane Forge: add Emerald Block, Golden Apple and Diamond.",
+ "block.zeropoint.genesis_crystal": "Genesis Crystal Cluster"
 }
