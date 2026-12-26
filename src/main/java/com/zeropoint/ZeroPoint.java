@@ -7,6 +7,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -31,6 +33,21 @@ public class ZeroPoint {
     public static final RegistryObject<Block> GENESIS_CRYSTAL = custom("genesis_crystal", () -> new Block(cluster()));
     public static final RegistryObject<Block> GENESIS_LIGHT = custom("genesis_light", () -> new TempBlock(
             BlockBehaviour.Properties.of().strength(0.2f).sound(SoundType.AMETHYST).lightLevel(x -> 15).noOcclusion().noLootTable()));
+    public static final RegistryObject<Block> ZERO_STONE = custom("zero_stone", () -> new Block(stone()));
+    public static final RegistryObject<Block> ZERO_GRASS = custom("zero_grass", () -> new Block(
+            BlockBehaviour.Properties.of().strength(0.7f).sound(SoundType.GRASS).lightLevel(x -> 3)));
+    public static final RegistryObject<Block> STAR_LEAVES = custom("star_leaves", () -> new Block(
+            BlockBehaviour.Properties.of().strength(0.3f).sound(SoundType.GRASS).lightLevel(x -> 8).noOcclusion()));
+    public static final RegistryObject<Block> GLOW_REED = custom("glow_reed", () -> new ReedBlock(
+            BlockBehaviour.Properties.of().noCollission().instabreak().sound(SoundType.GRASS).lightLevel(x -> 10)));
+    public static final RegistryObject<Block> GLOW_CAP = custom("glow_cap", () -> new Block(
+            BlockBehaviour.Properties.of().strength(0.4f).sound(SoundType.SHROOMLIGHT).lightLevel(x -> 13)));
+    public static final RegistryObject<Block> GLOW_STEM = custom("glow_stem", () -> new Block(
+            BlockBehaviour.Properties.of().strength(1.5f).sound(SoundType.STEM).lightLevel(x -> 6)));
+    public static final RegistryObject<Block> MEMORY = custom("memory_stone", () -> new MemoryBlock(stone().lightLevel(x -> 10)));
+    static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(ForgeRegistries.FEATURES, ID);
+    public static final RegistryObject<Feature<NoneFeatureConfiguration>> ISLANDS =
+            FEATURES.register("islands", () -> new IslandFeature(NoneFeatureConfiguration.CODEC));
     public static final RegistryObject<Item> EMBER_ESSENCE = item("ember_essence", Rarity.RARE);
     public static final RegistryObject<Item> RIFT_ESSENCE = item("rift_essence", Rarity.RARE);
     public static final RegistryObject<Item> GENESIS_ESSENCE = item("genesis_essence", Rarity.RARE);
@@ -93,6 +110,7 @@ public class ZeroPoint {
         ITEMS.register(bus);
         TABS.register(bus);
         BLOCK_ENTITIES.register(bus);
+        FEATURES.register(bus);
         Net.register();
     }
 }

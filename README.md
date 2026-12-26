@@ -72,3 +72,15 @@ The curling land and flying debris in the event are copies of your real blocks, 
 - Three-Crystal and Zero Point scepters: the same powers, stronger and faster. R switches between them.
 - Wake the Great Gate: with a scepter, aim into the ring from within 70 blocks and right-click.
   The portal stays open after restarts. Travelling through it comes with the dimension step.
+
+## New in 0.11.0
+- Walk into the awakened portal to reach the Zero Point Universe: endless floating islands, glowing lakes,
+  reeds, star trees, crystals and drifting rocks under a new sky.
+- Landing sanctuary with the gate home; a domed library to the east (x 230, z 40) and a ringed temple to the
+  south-west (x -190, z 160). They build as you approach. Falling into the void returns you to the sanctuary.
+- /zeropoint universe travels there directly (cheats). Minecraft may warn about experimental settings.
+
+## New in 0.12.0
+Aurora, shooting stars and a great circle in the sky; drifting wisps; light pillars and rune circles over the
+landmarks; giant lumen mushrooms, vines of light, ruins with Memory Stones (right-click to read), and arches and
+guardian statues at the sanctuary. Ruins and mushrooms only appear in newly explored areas.

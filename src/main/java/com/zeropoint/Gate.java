@@ -67,12 +67,12 @@ public class Gate {
                     p.displayClientMessage(Component.literal("The Great Gate is awake."), false);
             }
         }
-        if (!site.active || level.getGameTime() % 10 != 0) return;
-        for (ServerPlayer p : level.players()) {
+        if (!site.active) return;
+        for (ServerPlayer p : new java.util.ArrayList<>(level.players())) {
+            if (Universe.inRing(p, c)) { Universe.enter(p); continue; }
+            if (level.getGameTime() % 10 != 0) continue;
             if (p.position().distanceTo(c) > 220) continue;
             Net.fxTo(p, 4, c, c);
-            if (Math.abs(p.getZ() - c.z) < 2 && p.position().add(0, 1, 0).distanceTo(c) < 17.5)
-                p.displayClientMessage(Component.literal("The far side is still taking shape..."), true);
         }
     }
 }

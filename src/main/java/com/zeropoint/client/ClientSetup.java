@@ -8,6 +8,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -17,6 +18,11 @@ public class ClientSetup {
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ZeroPoint.FORGE_ENTITY.get(), ForgeRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void sky(RegisterDimensionSpecialEffectsEvent event) {
+        event.register(new ResourceLocation(ZeroPoint.ID, "zero_point"), new ZeroSky());
     }
 
     @SubscribeEvent

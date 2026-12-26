@@ -46,14 +46,16 @@ final class Sprites {
     }
 
     /** Six seamless nebula faces around the camera, drawn in place of the sky. */
-    static void skybox(float a) {
+    static void skybox(float a) { skybox(a, 0xFFFFFF); }
+
+    static void skybox(float a, int tint) {
         if (a <= 0.004f) return;
         for (int face = 0; face < 6; face++) {
             start(SKY[face]);
-            vertex(side(face, -1, -1), 0xFFFFFF, a, 0, 0);
-            vertex(side(face, -1, 1), 0xFFFFFF, a, 0, 1);
-            vertex(side(face, 1, 1), 0xFFFFFF, a, 1, 1);
-            vertex(side(face, 1, -1), 0xFFFFFF, a, 1, 0);
+            vertex(side(face, -1, -1), tint, a, 0, 0);
+            vertex(side(face, -1, 1), tint, a, 0, 1);
+            vertex(side(face, 1, 1), tint, a, 1, 1);
+            vertex(side(face, 1, -1), tint, a, 1, 0);
             finish();
         }
     }

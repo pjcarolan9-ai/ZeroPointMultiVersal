@@ -22,6 +22,10 @@ public class TestCommand {
                     }
                     return 1;
                 }))
+                .then(Commands.literal("universe").executes(context -> {
+                    Universe.enter(context.getSource().getPlayerOrException());
+                    return 1;
+                }))
                 .then(Commands.literal("rewrite").executes(context -> {
                     ServerPlayer p = context.getSource().getPlayerOrException();
                     Vec3 look = p.getLookAngle();
