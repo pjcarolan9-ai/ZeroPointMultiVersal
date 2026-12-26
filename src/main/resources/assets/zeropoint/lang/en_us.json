@@ -17,5 +17,10 @@
  "item.zeropoint.magic_compass": "Magical Compass",
  "item.zeropoint.magic_compass.desc": "It remembers a door that no one else does.",
  "block.zeropoint.rune_stone": "Ancient Runestone",
- "block.zeropoint.void_crystal": "Void Crystal Block"
+ "block.zeropoint.void_crystal": "Void Crystal Block",
+ "block.zeropoint.arcane_forge": "Arcane Forge",
+ "block.zeropoint.ember_altar": "Ember Altar",
+ "block.zeropoint.rift_altar": "Rift Altar",
+ "block.zeropoint.genesis_altar": "Genesis Altar",
+ "block.zeropoint.glyph_stone": "Glyph Stone"
 }

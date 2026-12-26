@@ -1,0 +1,1 @@
+{"variants": {"lit=false": {"model": "zeropoint:block/glyph_stone"}, "lit=true": {"model": "zeropoint:block/glyph_stone_lit"}}}
