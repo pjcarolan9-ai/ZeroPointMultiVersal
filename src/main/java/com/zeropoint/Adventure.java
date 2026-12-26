@@ -47,7 +47,7 @@ public class Adventure {
         holes.removeIf(h -> h.level.getServer() != level.getServer() || (h.level == level && pull(h)));
         if (level.dimension() != Level.OVERWORLD || level.players().isEmpty()) return;
         AncientSite site = AncientSite.get(level);
-        if (site.built) return;
+        if (site.built) { Shrines.tick(level, site); return; }
         for (ServerPlayer p : level.players())
             if (Math.hypot(p.getX() - site.x, p.getZ() - site.z) < 130) { site.build(level); break; }
     }

@@ -13,6 +13,15 @@ public class TestCommand {
     @SubscribeEvent
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("zeropoint").requires(src -> src.hasPermission(2))
+                .then(Commands.literal("shrines").executes(context -> {
+                    AncientSite site = AncientSite.get(context.getSource().getLevel());
+                    String[] names = {"Ember", "Rift", "Genesis"};
+                    for (int k = 0; k < 3; k++) {
+                        String line = names[k] + " Shrine: x " + Shrines.place(site, k).getX() + ", z " + Shrines.place(site, k).getZ();
+                        context.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal(line), false);
+                    }
+                    return 1;
+                }))
                 .then(Commands.literal("rewrite").executes(context -> {
                     ServerPlayer p = context.getSource().getPlayerOrException();
                     Vec3 look = p.getLookAngle();

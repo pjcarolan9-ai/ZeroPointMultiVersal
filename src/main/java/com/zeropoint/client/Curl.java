@@ -21,30 +21,63 @@ import java.util.List;
 
 /** A copy of the surrounding land that rolls up into the sky around the black hole. */
 final class Curl {
-    private static final double START = 46, END = 112, BEND = 34;
-    private static final int STEP = 3;
+    private static final double START = 46, END = 90, BEND = 40;
+    private static final int STEP = 1;
     private static final List<Col> cols = new ArrayList<>();
     private static double base;
 
-    private record Col(double dx, double dz, double dist, double height, int color, boolean water) {}
+    private record Col(double dx, double dz, double height, int color, boolean water) {}
+    /** A block face in hole-relative coordinates, with its violet tint already applied. */
+    private static final List<BlockFaces.Face> faces = new ArrayList<>();
 
     static void scan(ClientLevel level, Vec3 hole) {
         cols.clear();
+        faces.clear();
         base = level.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(hole.x), (int) Math.floor(hole.z));
+        int hx = (int) Math.floor(hole.x), hz = (int) Math.floor(hole.z);
+        List<BlockFaces.Face> found = new ArrayList<>();
         for (int ix = -(int) END; ix <= END; ix += STEP) for (int iz = -(int) END; iz <= END; iz += STEP) {
-            double d = Math.sqrt(ix * ix + iz * iz);
+            double cx = hx + ix + 0.5 - hole.x, cz = hz + iz + 0.5 - hole.z, d = Math.sqrt(cx * cx + cz * cz);
             if (d < START || d > END) continue;
-            int x = (int) Math.floor(hole.x) + ix, z = (int) Math.floor(hole.z) + iz;
+            int x = hx + ix, z = hz + iz;
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1;
             BlockPos p = new BlockPos(x, y, z);
             BlockState s = level.getBlockState(p);
             if (s.isAir()) continue;
-            int color = s.getMapColor(level, p).col;
-            if (s.is(Blocks.GRASS_BLOCK)) color = 0x5E9D34;
-            boolean water = s.getFluidState().is(FluidTags.WATER) && s.is(Blocks.WATER);
-            if (water) color = level.getBiome(p).value().getWaterColor();
-            cols.add(new Col(ix, iz, d, y + 1 - base, color, water));
+            if (s.getFluidState().is(FluidTags.WATER) && s.is(Blocks.WATER)) {
+                cols.add(new Col(cx, cz, y + 1 - base, level.getBiome(p).value().getWaterColor(), true));
+                continue;
+            }
+            found.clear();
+            // the surface block, anything exposed below it (cliffs, trunks), and plants on top
+            int low = y;
+            for (int[] n : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}})
+                low = Math.min(low, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x + n[0], z + n[1]));
+            for (int by = y; by >= Math.max(low, y - 5); by--) {
+                BlockPos q = new BlockPos(x, by, z);
+                BlockFaces.add(found, level, level.getBlockState(q), q,
+                        (float) (cx - 0.5), (float) (by - base), (float) (cz - 0.5), true);
+            }
+            BlockState plant = level.getBlockState(p.above());
+            if (!plant.isAir() && plant.getFluidState().isEmpty())
+                BlockFaces.add(found, level, plant, p.above(), (float) (cx - 0.5), (float) (y + 1 - base), (float) (cz - 0.5), false);
+            float tint = 0.2f + 0.4f * (float) Math.min(1, (d - START) / 40);
+            for (BlockFaces.Face f : found)
+                faces.add(new BlockFaces.Face(f.xyz(), f.uv(), violet(f.rgb(), tint)));
         }
+    }
+
+    private static int violet(int rgb, float k) {
+        int r = (int) ((rgb >> 16 & 255) * (1 - k) + 110 * k);
+        int g = (int) ((rgb >> 8 & 255) * (1 - k) + 20 * k);
+        int b = (int) ((rgb & 255) * (1 - k) + 190 * k);
+        return r << 16 | g << 8 | b;
+    }
+
+    /** Bends one point given relative to the hole; neighbouring blocks therefore stay joined. */
+    private static Vec3 warp(Vec3 centre, double x, double height, double z, float amount) {
+        double d = Math.sqrt(x * x + z * z);
+        return bend(centre, x / d, z / d, d - START, height, amount);
     }
 
     private static Vec3 bend(Vec3 centre, double ux, double uz, double s, double h, double amount) {
@@ -54,20 +87,21 @@ final class Curl {
         return centre.add(ux * out, up, uz * out);
     }
 
-    /** Solid pass. centre = hole position at ground height, relative to the camera. */
+    /**
+     * Solid pass using the real block textures. centre = hole position at ground height, relative to the camera.
+     * Draws its own batch, so call it outside Draw batches.
+     */
     static void land(Vec3 centre, float amount) {
         if (amount < 0.02f) return;
-        for (Col c : cols) {
-            if (c.water) continue;
-            double ux = c.dx / c.dist, uz = c.dz / c.dist, s = c.dist - START;
-            Vec3 p = bend(centre, ux, uz, s, c.height - 0.6, amount);
-            // violet tint deepens higher up the curl
-            float tint = 0.25f + 0.5f * (float) Math.min(1, s / 55);
-            int r = (int) (((c.color >> 16) & 255) * (1 - tint) + 60 * tint);
-            int g = (int) (((c.color >> 8) & 255) * (1 - tint) + 8 * tint);
-            int b = (int) ((c.color & 255) * (1 - tint) + 110 * tint);
-            Draw.cube(p, 1.7, (c.dx * 7 + c.dz) % 5 * 0.04, r << 16 | g << 8 | b, 1);
-        }
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
+        Draw.buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
+        for (BlockFaces.Face f : faces)
+            for (int v = 0; v < 4; v++)
+                BlockFaces.vertex(warp(centre, f.xyz()[v * 3], f.xyz()[v * 3 + 1] + 0.03, f.xyz()[v * 3 + 2], amount),
+                        f.rgb(), 1, f.uv()[v * 2], f.uv()[v * 2 + 1]);
+        BufferUploader.drawWithShader(Draw.buf.end());
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
     }
 
     /**
@@ -93,13 +127,8 @@ final class Curl {
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
     }
 
-    /** Each corner is bent on its own, so neighbouring squares meet without gaps. */
     private static void corner(Vec3 centre, Col c, double ox, double oz, float amount, float u, float v) {
-        double x = c.dx + ox, z = c.dz + oz, d = Math.sqrt(x * x + z * z);
-        Vec3 p = bend(centre, x / d, z / d, d - START, c.height - 0.12, amount);
-        Draw.buf.vertex(Draw.mat, (float) p.x, (float) p.y, (float) p.z)
-                .color((c.color >> 16 & 255) / 255f, (c.color >> 8 & 255) / 255f, (c.color & 255) / 255f, 0.85f)
-                .uv(u, v).endVertex();
+        BlockFaces.vertex(warp(centre, c.dx + ox, c.height - 0.11, c.dz + oz, amount), c.color, 0.85f, u, v);
     }
 
     /** Additive pass: purple energy bands flowing over the curled surface. */

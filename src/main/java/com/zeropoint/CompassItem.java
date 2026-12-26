@@ -1,6 +1,8 @@
 package com.zeropoint;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -17,15 +19,25 @@ public class CompassItem extends LoreItem {
         if (!(level instanceof ServerLevel server) || holder.tickCount % 10 != 0) return;
         if (level.dimension() != Level.OVERWORLD) return;
         AncientSite site = AncientSite.get(server);
-        if (!stack.getOrCreateTag().contains("tx")) {
-            stack.getOrCreateTag().putInt("tx", site.x);
-            stack.getOrCreateTag().putInt("tz", site.z);
+        if (!(holder instanceof ServerPlayer player)) return;
+        int tx = site.x, tz = site.z;
+        String goal = "The ancient door";
+        if (player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getBoolean("zpArrived")) {
+            double best = Double.MAX_VALUE;
+            String[] names = {"Ember Shrine", "Rift Shrine", "Genesis Shrine"};
+            for (int kind = 0; kind < 3; kind++) {
+                if (Trials.claimed(player, kind)) continue;
+                BlockPos p = Shrines.place(site, kind);
+                double d = Math.hypot(p.getX() - holder.getX(), p.getZ() - holder.getZ());
+                if (d < best) { best = d; tx = p.getX(); tz = p.getZ(); goal = names[kind]; }
+            }
         }
-        if (!(holder instanceof Player player)) return;
+        stack.getOrCreateTag().putInt("tx", tx);
+        stack.getOrCreateTag().putInt("tz", tz);
         if (!selected && player.getOffhandItem() != stack) return;
-        double dist = Math.hypot(site.x - holder.getX(), site.z - holder.getZ());
+        double dist = Math.hypot(tx - holder.getX(), tz - holder.getZ());
         player.displayClientMessage(Component.literal(dist < 40 ? "The compass trembles. You have arrived."
-                : "The ancient door: " + (int) dist + " blocks"), true);
+                : goal + ": " + (int) dist + " blocks"), true);
         if (dist < 160 && holder.tickCount % (dist < 70 ? 20 : 60) == 0)
             level.playSound(null, holder.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS,
                     1f, (float) (1.6 - dist / 200));

@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
@@ -31,7 +32,7 @@ public class Rewrite {
     private static CloudStatus clouds;
     private static final List<Debris> debris = new ArrayList<>();
 
-    private record Debris(Vec3 from, int color, double size, double delay, double phase) {}
+    private record Debris(Vec3 from, List<BlockFaces.Face> faces, double size, double delay, double phase) {}
 
     public static void start(Vec3 at) {
         Minecraft mc = Minecraft.getInstance();
@@ -50,9 +51,10 @@ public class Rewrite {
             BlockPos p = new BlockPos(x, world.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, z);
             BlockState s = world.getBlockState(p);
             if (s.isAir() || !s.getFluidState().isEmpty()) continue;
-            int color = s.getMapColor(world, p).col;
-            if (s.is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) color = 0x5E9D34;
-            debris.add(new Debris(Vec3.atCenterOf(p), color, 0.25 + r.nextDouble() * 0.6, r.nextDouble(), r.nextDouble() * 6.28));
+            List<BlockFaces.Face> faces = new ArrayList<>();
+            BlockFaces.add(faces, world, s, p, -0.5f, -0.5f, -0.5f, false);
+            if (faces.isEmpty()) continue;
+            debris.add(new Debris(Vec3.atCenterOf(p), faces, 0.25 + r.nextDouble() * 0.6, r.nextDouble(), r.nextDouble() * 6.28));
         }
     }
 
@@ -125,11 +127,11 @@ public class Rewrite {
         RenderSystem.depthMask(false);
         RenderSystem.defaultBlendFunc();
         RenderSystem.depthMask(true);
-        begin(); debris(t, cam, c); end();
+        debris(t, cam, c);
         float curl = 2.0f * ramp(t, 100, 330) * (1 - ramp(t, 470, 560));
         Vec3 floor = new Vec3(hole.x, world.getHeight(Heightmap.Types.MOTION_BLOCKING,
                 (int) Math.floor(hole.x), (int) Math.floor(hole.z)), hole.z).subtract(cam);
-        begin(); Curl.land(floor, curl); end();
+        Curl.land(floor, curl);
         Curl.water(floor, curl);
 
         float grow = ramp(t, 120, 300) * (1 + 0.6f * ramp(t, 300, 450)) * (1 - ramp(t, 450, 475));
@@ -183,6 +185,9 @@ public class Rewrite {
     }
 
     private static void debris(float t, Vec3 cam, Vec3 c) {
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
+        Draw.buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
         for (Debris d : debris) {
             float k = ramp(t, 140 + (float) d.delay * 180, 300 + (float) d.delay * 165);
             if (k <= 0 || k >= 1) continue;
@@ -191,8 +196,16 @@ public class Rewrite {
             Vec3 p = new Vec3(off.x * Math.cos(turn) - off.z * Math.sin(turn), off.y,
                               off.x * Math.sin(turn) + off.z * Math.cos(turn)).scale(keep);
             p = p.add(0, Math.sin(k * Math.PI) * 10, 0);
-            Draw.cube(c.add(p), d.size * (1 - 0.6 * k), d.phase + k * 9, d.color, 1);
+            double scale = d.size * 2 * (1 - 0.6 * k), turnZ = d.phase + k * 9, turnX = d.phase * 0.7 + k * 5;
+            for (BlockFaces.Face f : d.faces)
+                for (int v = 0; v < 4; v++) {
+                    Vec3 corner = new Vec3(f.xyz()[v * 3], f.xyz()[v * 3 + 1], f.xyz()[v * 3 + 2])
+                            .xRot((float) turnX).zRot((float) turnZ).scale(scale);
+                    BlockFaces.vertex(c.add(p).add(corner), f.rgb(), 1, f.uv()[v * 2], f.uv()[v * 2 + 1]);
+                }
         }
+        BufferUploader.drawWithShader(Draw.buf.end());
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
     }
 
     private static void streams(float t, Vec3 c, double r) {

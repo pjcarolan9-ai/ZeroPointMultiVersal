@@ -47,3 +47,14 @@ terrain (needs about 8+ chunks render distance) and there is still no true light
 - Six-sided nebula skybox replaces the sky during the event (clouds are hidden, then restored).
 - Scepters have no powers until the ability step (this replaces the right-click notes above).
 - Preview the finale with /zeropoint rewrite (cheats enabled).
+
+## New in 0.8.0
+- After you reach the gate, the compass leads to three shrines 110 blocks around it:
+  Ember (three waves of creatures), Rift (climb the floating steps, touch the altar), Genesis (light the stones
+  shortest pillar to tallest). Shrines are built once, as you approach, and clear a 12-block radius.
+- Arcane Forge: gold, amethyst block, gold / obsidian in the centre / three obsidian. Right-click it with a
+  Bare Scepter and the three shards. Take the result with an empty hand.
+- /zeropoint shrines lists the shrine positions.
+
+## 0.8.1
+The curling land and flying debris in the event are copies of your real blocks, with textures and biome colours.

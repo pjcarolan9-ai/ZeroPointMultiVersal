@@ -5,6 +5,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -20,6 +22,30 @@ public class ZeroPoint {
     static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, ID);
     public static final RegistryObject<Block> RUNE = block("rune_stone", 9);
     public static final RegistryObject<Block> VOID_CRYSTAL = block("void_crystal", 14);
+    public static final RegistryObject<Block> ARCANE_FORGE = custom("arcane_forge",
+            () -> new ArcaneForgeBlock(stone().lightLevel(s -> 9).noOcclusion()));
+    public static final RegistryObject<Block> EMBER_ALTAR = custom("ember_altar", () -> new AltarBlock(altar(), 0));
+    public static final RegistryObject<Block> RIFT_ALTAR = custom("rift_altar", () -> new AltarBlock(altar(), 1));
+    public static final RegistryObject<Block> GENESIS_ALTAR = custom("genesis_altar", () -> new AltarBlock(altar(), 2));
+    public static final RegistryObject<Block> GLYPH = custom("glyph_stone", () -> new GlyphBlock(
+            stone().strength(-1f, 3600000f).lightLevel(s -> s.getValue(BlockStateProperties.LIT) ? 15 : 3)));
+    static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, ID);
+    public static final RegistryObject<BlockEntityType<ForgeStationEntity>> FORGE_ENTITY = BLOCK_ENTITIES.register(
+            "arcane_forge", () -> BlockEntityType.Builder.of(ForgeStationEntity::new, ARCANE_FORGE.get()).build(null));
+
+    private static BlockBehaviour.Properties stone() {
+        return BlockBehaviour.Properties.of().strength(3f, 6f).sound(SoundType.STONE);
+    }
+    private static BlockBehaviour.Properties altar() {
+        return stone().strength(-1f, 3600000f).lightLevel(s -> 11).noOcclusion();
+    }
+    private static RegistryObject<Block> custom(String name, java.util.function.Supplier<Block> supplier) {
+        RegistryObject<Block> b = BLOCKS.register(name, supplier);
+        ITEMS.register(name, () -> new BlockItem(b.get(), new Item.Properties()));
+        return b;
+    }
+
     public static final RegistryObject<Item> COMPASS = ITEMS.register("magic_compass",
             () -> new CompassItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant()));
 
@@ -54,6 +80,7 @@ public class ZeroPoint {
         BLOCKS.register(bus);
         ITEMS.register(bus);
         TABS.register(bus);
+        BLOCK_ENTITIES.register(bus);
         Net.register();
     }
 }
