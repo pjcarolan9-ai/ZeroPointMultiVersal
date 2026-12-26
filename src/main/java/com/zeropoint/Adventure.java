@@ -49,7 +49,7 @@ public class Adventure {
         AncientSite site = AncientSite.get(level);
         if (site.built) { Shrines.tick(level, site); return; }
         for (ServerPlayer p : level.players())
-            if (Math.hypot(p.getX() - site.x, p.getZ() - site.z) < 130) { site.build(level); break; }
+            if (Math.hypot(p.getX() - site.x, p.getZ() - site.z) < 160) { site.build(level); break; }
     }
 
     private static boolean pull(Singularity h) {
@@ -113,11 +113,11 @@ public class Adventure {
 
         if (!saved.getBoolean("zpArrived") && p.tickCount % 20 == 0) {
             AncientSite site = AncientSite.get(level);
-            if (site.built && Math.hypot(p.getX() - site.x, p.getZ() - site.z) < 36) {
+            if (site.built && Math.hypot(p.getX() - site.x, p.getZ() - site.z) < 52) {
                 saved.putBoolean("zpArrived", true);
                 title(p, "The Sleeping Gate", "Three lost lights may wake it");
                 level.playSound(null, p.blockPosition(), SoundEvents.END_PORTAL_SPAWN, SoundSource.PLAYERS, 1f, 0.5f);
-                level.sendParticles(ParticleTypes.END_ROD, site.x + 0.5, site.y + 18, site.z + 0.5, 300, 7, 7, 1, 0.05);
+                level.sendParticles(ParticleTypes.END_ROD, site.x + 0.5, site.y + 28, site.z + 0.5, 300, 7, 7, 1, 0.05);
             }
         }
     }

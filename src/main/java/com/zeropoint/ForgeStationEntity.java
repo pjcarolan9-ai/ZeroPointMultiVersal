@@ -15,11 +15,12 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Slot 0 holds the scepter, slots 1-3 the ember, rift and genesis shards. */
+/** Forges shards from essences, and the Three-Crystal Scepter from the shards. */
 public class ForgeStationEntity extends BlockEntity {
     public static final int FORGE_TIME = 140;
     public final NonNullList<ItemStack> items = NonNullList.withSize(4, ItemStack.EMPTY);
@@ -27,13 +28,32 @@ public class ForgeStationEntity extends BlockEntity {
 
     public ForgeStationEntity(BlockPos pos, BlockState state) { super(ZeroPoint.FORGE_ENTITY.get(), pos, state); }
 
-    private static Item wanted(int slot) {
-        return switch (slot) {
-            case 0 -> ZeroPoint.BARE.get();
-            case 1 -> ZeroPoint.EMBER.get();
-            case 2 -> ZeroPoint.TIDE.get();
-            default -> ZeroPoint.VERDANT.get();
-        };
+    /** Each row: core, three ingredients, result. */
+    private static Item[][] recipes() {
+        return new Item[][]{
+            {ZeroPoint.EMBER_ESSENCE.get(), Items.BLAZE_ROD, Items.MAGMA_CREAM, Items.DIAMOND, ZeroPoint.EMBER.get()},
+            {ZeroPoint.RIFT_ESSENCE.get(), Items.ENDER_PEARL, Items.LAPIS_BLOCK, Items.DIAMOND, ZeroPoint.TIDE.get()},
+            {ZeroPoint.GENESIS_ESSENCE.get(), Items.EMERALD_BLOCK, Items.GOLDEN_APPLE, Items.DIAMOND, ZeroPoint.VERDANT.get()},
+            {ZeroPoint.BARE.get(), ZeroPoint.EMBER.get(), ZeroPoint.TIDE.get(), ZeroPoint.VERDANT.get(), ZeroPoint.FORGED.get()}};
+    }
+
+    /** True if every placed item, plus the extra one, belongs to this recipe. */
+    private boolean fits(Item[] recipe, ItemStack extra) {
+        boolean[] used = new boolean[4];
+        for (int n = 0; n <= 4; n++) {
+            ItemStack stack = n < 4 ? items.get(n) : extra;
+            if (stack.isEmpty()) continue;
+            int i = 0;
+            while (i < 4 && (used[i] || !stack.is(recipe[i]))) i++;
+            if (i == 4) return false;
+            used[i] = true;
+        }
+        return true;
+    }
+
+    private boolean holdsResult() {
+        for (Item[] recipe : recipes()) if (items.get(0).is(recipe[4])) return true;
+        return false;
     }
 
     void interact(Player player, InteractionHand hand) {
@@ -46,19 +66,36 @@ public class ForgeStationEntity extends BlockEntity {
                 sync();
                 return;
             }
+            return;
         }
-        for (int i = 0; i < 4; i++) {
-            if (!held.is(wanted(i)) || !items.get(i).isEmpty()) continue;
-            if (i == 0 && items.stream().anyMatch(s -> s.is(ZeroPoint.FORGED.get()))) return;
-            items.set(i, held.split(1));
-            sound(SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 0.8f + i * 0.2f);
-            if (items.stream().noneMatch(ItemStack::isEmpty)) progress = 1;
+        if (holdsResult()) {
+            player.displayClientMessage(Component.literal("Take the finished piece with an empty hand."), true);
+            return;
+        }
+        for (Item[] recipe : recipes()) {
+            if (!fits(recipe, held)) continue;
+            int free = 0;
+            while (free < 4 && !items.get(free).isEmpty()) free++;
+            if (free == 4) return;
+            items.set(free, held.split(1));
+            sound(SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 0.8f + free * 0.2f);
+            if (items.stream().noneMatch(ItemStack::isEmpty)) {
+                arrange(recipe);
+                progress = 1;
+            }
             sync();
             return;
         }
-        if (items.get(0).is(ZeroPoint.FORGED.get()))
-            player.displayClientMessage(Component.literal("Take the finished Scepter with an empty hand."), true);
-        else player.displayClientMessage(Component.literal("The forge needs a Bare Scepter and the Ember, Rift and Genesis Shards."), true);
+        player.displayClientMessage(Component.literal("That does not belong with what is on the forge."), true);
+    }
+
+    /** Puts the core in the middle of the animation. */
+    private void arrange(Item[] recipe) {
+        for (int i = 1; i < 4; i++) if (items.get(i).is(recipe[0])) {
+            ItemStack core = items.get(i);
+            items.set(i, items.get(0));
+            items.set(0, core);
+        }
     }
 
     static void tick(Level level, BlockPos pos, BlockState state, ForgeStationEntity forge) {
@@ -76,8 +113,12 @@ public class ForgeStationEntity extends BlockEntity {
             server.sendParticles(ParticleTypes.ENCHANT, x, y + 0.6, z, 6, 0.4, 0.4, 0.4, 1);
         }
         if (t >= FORGE_TIME) {
-            forge.items.clear();
-            forge.items.set(0, new ItemStack(ZeroPoint.FORGED.get()));
+            Item result = null;
+            for (Item[] recipe : recipes()) if (forge.fits(recipe, ItemStack.EMPTY)) result = recipe[4];
+            if (result != null) {
+                forge.items.clear();
+                forge.items.set(0, new ItemStack(result));
+            }
             forge.progress = 0;
             server.sendParticles(ParticleTypes.FLASH, x, y, z, 2, 0, 0, 0, 0);
             server.sendParticles(ParticleTypes.END_ROD, x, y, z, 150, 0.2, 0.2, 0.2, 0.35);

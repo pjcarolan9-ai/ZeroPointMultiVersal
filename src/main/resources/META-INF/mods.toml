@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="All Rights Reserved"
 [[mods]]
 modId="zeropoint"
-version="0.8.1"
+version="0.9.0"
 displayName="The Zero Point Universe"
 description="Rewrite reality."
 [[dependencies.zeropoint]]

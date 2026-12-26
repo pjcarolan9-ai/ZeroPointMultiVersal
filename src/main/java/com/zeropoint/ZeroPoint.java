@@ -6,7 +6,6 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -21,14 +20,21 @@ public class ZeroPoint {
 
     static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, ID);
     public static final RegistryObject<Block> RUNE = block("rune_stone", 9);
-    public static final RegistryObject<Block> VOID_CRYSTAL = block("void_crystal", 14);
+    public static final RegistryObject<Block> VOID_CRYSTAL = custom("void_crystal", () -> new Block(cluster()));
     public static final RegistryObject<Block> ARCANE_FORGE = custom("arcane_forge",
             () -> new ArcaneForgeBlock(stone().lightLevel(s -> 9).noOcclusion()));
     public static final RegistryObject<Block> EMBER_ALTAR = custom("ember_altar", () -> new AltarBlock(altar(), 0));
     public static final RegistryObject<Block> RIFT_ALTAR = custom("rift_altar", () -> new AltarBlock(altar(), 1));
     public static final RegistryObject<Block> GENESIS_ALTAR = custom("genesis_altar", () -> new AltarBlock(altar(), 2));
-    public static final RegistryObject<Block> GLYPH = custom("glyph_stone", () -> new GlyphBlock(
-            stone().strength(-1f, 3600000f).lightLevel(s -> s.getValue(BlockStateProperties.LIT) ? 15 : 3)));
+    public static final RegistryObject<Block> EMBER_CRYSTAL = custom("ember_crystal", () -> new Block(cluster()));
+    public static final RegistryObject<Block> RIFT_CRYSTAL = custom("rift_crystal", () -> new Block(cluster()));
+    public static final RegistryObject<Block> GENESIS_CRYSTAL = custom("genesis_crystal", () -> new Block(cluster()));
+    public static final RegistryObject<Item> EMBER_ESSENCE = item("ember_essence", Rarity.RARE);
+    public static final RegistryObject<Item> RIFT_ESSENCE = item("rift_essence", Rarity.RARE);
+    public static final RegistryObject<Item> GENESIS_ESSENCE = item("genesis_essence", Rarity.RARE);
+    private static BlockBehaviour.Properties cluster() {
+        return BlockBehaviour.Properties.of().strength(2f, 6f).sound(SoundType.AMETHYST).lightLevel(s -> 12).noOcclusion();
+    }
     static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, ID);
     public static final RegistryObject<BlockEntityType<ForgeStationEntity>> FORGE_ENTITY = BLOCK_ENTITIES.register(

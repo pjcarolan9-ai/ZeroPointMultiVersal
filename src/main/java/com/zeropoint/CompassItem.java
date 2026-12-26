@@ -24,9 +24,9 @@ public class CompassItem extends LoreItem {
         String goal = "The ancient door";
         if (player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getBoolean("zpArrived")) {
             double best = Double.MAX_VALUE;
-            String[] names = {"Ember Shrine", "Rift Shrine", "Genesis Shrine"};
+            String[] names = {"Ember Caldera", "Shattered Observatory", "World Tree"};
             for (int kind = 0; kind < 3; kind++) {
-                if (Trials.claimed(player, kind)) continue;
+                if (AltarBlock.claimed(player, kind)) continue;
                 BlockPos p = Shrines.place(site, kind);
                 double d = Math.hypot(p.getX() - holder.getX(), p.getZ() - holder.getZ());
                 if (d < best) { best = d; tx = p.getX(); tz = p.getZ(); goal = names[kind]; }
@@ -36,7 +36,7 @@ public class CompassItem extends LoreItem {
         stack.getOrCreateTag().putInt("tz", tz);
         if (!selected && player.getOffhandItem() != stack) return;
         double dist = Math.hypot(tx - holder.getX(), tz - holder.getZ());
-        player.displayClientMessage(Component.literal(dist < 40 ? "The compass trembles. You have arrived."
+        player.displayClientMessage(Component.literal(dist < 48 ? "The compass trembles. You have arrived."
                 : goal + ": " + (int) dist + " blocks"), true);
         if (dist < 160 && holder.tickCount % (dist < 70 ? 20 : 60) == 0)
             level.playSound(null, holder.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS,

@@ -58,3 +58,10 @@ terrain (needs about 8+ chunks render distance) and there is still no true light
 
 ## 0.8.1
 The curling land and flying debris in the event are copies of your real blocks, with textures and biome colours.
+
+## New in 0.9.0 (replaces the 0.8 shrine instructions)
+- No trials: take an essence from the heart of each sanctum, then forge it into a shard on the Arcane Forge.
+  Ember: essence, blaze rod, magma cream, diamond. Rift: essence, ender pearl, lapis block, diamond.
+  Genesis: essence, emerald block, golden apple, diamond. Then Bare Scepter and the three shards.
+- Sanctums are 600 blocks from the gate: Ember Caldera, Shattered Observatory, World Tree.
+- Rebuilt Great Gate (an Arcane Forge stands on its plaza) and new custom block models. Use a new world.
