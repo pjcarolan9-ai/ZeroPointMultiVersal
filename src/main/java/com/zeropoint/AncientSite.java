@@ -10,7 +10,7 @@ import java.util.Random;
 /** The Great Gate: one per world, its position and building progress are saved. */
 public class AncientSite extends SavedData {
     int x, z, y, progress;
-    boolean started, built;
+    boolean started, built, active;
 
     static AncientSite get(ServerLevel any) {
         ServerLevel over = any.getServer().overworld();
@@ -28,14 +28,14 @@ public class AncientSite extends SavedData {
     private static AncientSite load(CompoundTag t) {
         AncientSite s = new AncientSite();
         s.x = t.getInt("x"); s.z = t.getInt("z"); s.y = t.getInt("y"); s.progress = t.getInt("progress");
-        s.started = t.getBoolean("started"); s.built = t.getBoolean("built");
+        s.started = t.getBoolean("started"); s.built = t.getBoolean("built"); s.active = t.getBoolean("active");
         return s;
     }
 
     @Override
     public CompoundTag save(CompoundTag t) {
         t.putInt("x", x); t.putInt("y", y); t.putInt("z", z); t.putInt("progress", progress);
-        t.putBoolean("started", started); t.putBoolean("built", built);
+        t.putBoolean("started", started); t.putBoolean("built", built); t.putBoolean("active", active);
         return t;
     }
 

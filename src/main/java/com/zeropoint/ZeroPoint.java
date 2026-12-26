@@ -29,6 +29,8 @@ public class ZeroPoint {
     public static final RegistryObject<Block> EMBER_CRYSTAL = custom("ember_crystal", () -> new Block(cluster()));
     public static final RegistryObject<Block> RIFT_CRYSTAL = custom("rift_crystal", () -> new Block(cluster()));
     public static final RegistryObject<Block> GENESIS_CRYSTAL = custom("genesis_crystal", () -> new Block(cluster()));
+    public static final RegistryObject<Block> GENESIS_LIGHT = custom("genesis_light", () -> new TempBlock(
+            BlockBehaviour.Properties.of().strength(0.2f).sound(SoundType.AMETHYST).lightLevel(x -> 15).noOcclusion().noLootTable()));
     public static final RegistryObject<Item> EMBER_ESSENCE = item("ember_essence", Rarity.RARE);
     public static final RegistryObject<Item> RIFT_ESSENCE = item("rift_essence", Rarity.RARE);
     public static final RegistryObject<Item> GENESIS_ESSENCE = item("genesis_essence", Rarity.RARE);
@@ -62,12 +64,16 @@ public class ZeroPoint {
         return b;
     }
 
-    public static final RegistryObject<Item> EMBER = item("ember_shard", Rarity.RARE);
-    public static final RegistryObject<Item> TIDE = item("rift_shard", Rarity.RARE);
-    public static final RegistryObject<Item> VERDANT = item("genesis_shard", Rarity.RARE);
+    public static final RegistryObject<Item> EMBER = ITEMS.register("ember_shard",
+            () -> new CrystalItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE), 0));
+    public static final RegistryObject<Item> TIDE = ITEMS.register("rift_shard",
+            () -> new CrystalItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE), 1));
+    public static final RegistryObject<Item> VERDANT = ITEMS.register("genesis_shard",
+            () -> new CrystalItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE), 2));
     public static final RegistryObject<Item> ZERO = item("zero_point_shard", Rarity.EPIC);
     public static final RegistryObject<Item> BARE = item("bare_scepter", Rarity.UNCOMMON);
-    public static final RegistryObject<Item> FORGED = item("forged_scepter", Rarity.RARE);
+    public static final RegistryObject<Item> FORGED = ITEMS.register("forged_scepter",
+            () -> new ScepterItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     public static final RegistryObject<Item> ULTIMATE = ITEMS.register("ultimate_scepter",
             () -> new UltimateScepter(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
 

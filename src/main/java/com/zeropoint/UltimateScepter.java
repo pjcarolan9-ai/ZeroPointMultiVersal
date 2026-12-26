@@ -4,7 +4,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-public class UltimateScepter extends LoreItem {
+public class UltimateScepter extends ScepterItem {
     public UltimateScepter(Properties p) { super(p); }
 
     /** Wisps of light drifting off the crystals while the scepter is held. */
